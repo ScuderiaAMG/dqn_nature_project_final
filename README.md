@@ -39,16 +39,16 @@ dqn_nature工程的核心目标是：
 ### 2.1 强化学习框架
 智能体与环境的交互遵循马尔可夫决策过程（MDP）[1]：
 
-状态空间$S$：Atari游戏的像素帧（原始输入为$210 \times 160$ RGB图像）；
+状态空间 $S$ ：Atari游戏的像素帧（原始输入为$210 \times 160$ RGB图像）；
 
-动作空间$A$：游戏支持的合法动作（4~18种，如上下左右、发射）；
+动作空间 $A$ ：游戏支持的合法动作（4~18种，如上下左右、发射）；
 
-奖励$r_t$：每一步游戏分数变化，为避免奖励尺度差异，论文中clip到$[-1,1]$；
+奖励 $r_t$ ：每一步游戏分数变化，为避免奖励尺度差异，论文中clip到 $[-1,1]$ ；
 
-目标：最大化折扣累积奖励$R_t = \sum_{t'=t}^T \gamma^{t'-t} r_{t'}$，其中$\gamma=0.99$为折扣因子[1]。
+目标：最大化折扣累积奖励 $R_t = \sum_{t'=t}^T \gamma^{t'-t} r_{t'}$ ，其中 $\gamma=0.99$ 为折扣因子[1]。
 
 ### 2.2 关键挑战
-1. 高维输入：原始像素输入维度极高（$210 \times 160 \times 3$），需高效特征提取[3]；
+1. 高维输入：原始像素输入维度极高（ $210 \times 160 \times 3$ ），需高效特征提取[3]；
 
 2. 数据相关性：连续帧存在强相关性，导致训练不稳定[3]；
 
@@ -93,12 +93,12 @@ dqn_nature工程的核心目标是：
 #### 3.4.1 双网络设计
 "We maintain a separate target network that is used to compute target Q-values. The target network has the same architecture as the online network but its parameters are copied from the online network at regular intervals (every 10,000 steps) and fixed between updates. This slows down the changes to the target Q-values, reducing the volatility of the updates.[1]"  
 
-传统Q-learning中，目标值$（r + γ·maxQ(s',a')）$与待更新的Q值$（Q(s,a)）$使用同一网络计算，导致目标值随网络参数实时变化，训练易震荡；目标网络定期（每10k帧）从在线网络复制参数，期间保持固定，稳定目标值计算。
+传统Q-learning中，目标值 $（r + γ·maxQ(s',a')）$ 与待更新的Q值 $（Q(s,a)）$ 使用同一网络计算，导致目标值随网络参数实时变化，训练易震荡；目标网络定期（每10k帧）从在线网络复制参数，期间保持固定，稳定目标值计算。
 
 #### 3.4.2 Q值更新
-"We use the Q-learning update rule with the target network:$y_j = r_j + \gamma \cdot \max_{a'} Q^*(s'_j, a'; \theta^-)$, where $Q^*(s,a;\theta^-)$ is the target network. The loss is then $L(\theta) = \mathbb{E}[(y_j - Q(s_j, a_j; \theta))^2]$.[1]"  
+"We use the Q-learning update rule with the target network: $y_j = r_j + \gamma \cdot \max_{a'} Q^*(s'_j, a'; \theta^-)$ , where $Q^*(s,a;\theta^-)$ is the target network. The loss is then $L(\theta) = \mathbb{E}[(y_j - Q(s_j, a_j; \theta))^2]$.[1]"  
 
-目标值$y_j$由奖励$r_j$和下一状态的最大Q值（目标网络计算）组成，折扣因子$γ=0.99$（论文3.5节指定）；损失函数为预测Q值（在线网络）与目标值的均方误差（MSE），通过梯度下降最小化损失更新在线网络。
+目标值 $y_j$ 由奖励 $r_j$ 和下一状态的最大Q值（目标网络计算）组成，折扣因子 $γ=0.99$ （论文3.5节指定）；损失函数为预测Q值（在线网络）与目标值的均方误差（MSE），通过梯度下降最小化损失更新在线网络。
 
 ### 3.5 探索策略与优化器
 #### 3.5.1 ε-greedy
@@ -116,20 +116,20 @@ dqn_nature工程尽可能遵循论文的核心设计，并补充优先经验回�
 
 ### 4.1 核心算法机制
 #### 4.1.1 输入预处理
-为降低计算复杂度，预处理流程与论文一致：取连续两帧的像素最大值，消除游戏闪烁，再转换为 luminance 通道（灰度图）并缩放至$84 \times 84$，堆叠最近4帧作为网络输入（即状态$s_t = [x_{t-3}, x_{t-2}, x_{t-1}, x_t]$），解决部分可观测性问题。
+为降低计算复杂度，预处理流程与论文一致：取连续两帧的像素最大值，消除游戏闪烁，再转换为 luminance 通道（灰度图）并缩放至 $84 \times 84$ ，堆叠最近4帧作为网络输入（即状态 $s_t = [x_{t-3}, x_{t-2}, x_{t-1}, x_t]$ ），解决部分可观测性问题。
 
 #### 4.1.2 深度Q网络结构
-网络结构输入为$84 \times 84 \times 4$的帧堆叠：
-1. 卷积层1：32个$8 \times 8$滤波器，步长4，ReLU激活；
-2. 卷积层2：64个$4 \times 4$滤波器，步长2，ReLU激活；
-3. 卷积层3：64个$3 \times 3$滤波器，步长1，ReLU激活；
+网络结构输入为 $84 \times 84 \times 4$ 的帧堆叠：
+1. 卷积层1：32个 $8 \times 8$ 滤波器，步长4，ReLU激活；
+2. 卷积层2：64个 $4 \times 4$ 滤波器，步长2，ReLU激活；
+3. 卷积层3：64个 $3 \times 3$ 滤波器，步长1，ReLU激活；
 4. 全连接层：512个ReLU单元；
 5. 输出层：每个动作对应一个Q值（线性激活）。
 
 该结构通过层级卷积提取空间特征，适配游戏像素的局部相关性。
 
 #### 4.1.3 经验回放（Experience Replay）
-解决数据相关性问题，存储智能体交互经验$e_t = (s_t, a_t, r_t, s_{t+1})$到回放缓冲区，训练时随机采样mini-batch（大小32）更新网络，打破时序相关性。缓冲区容量为100万帧（与论文一致），保证样本多样性。
+解决数据相关性问题，存储智能体交互经验 $e_t = (s_t, a_t, r_t, s_{t+1})$ 到回放缓冲区，训练时随机采样mini-batch（大小32）更新网络，打破时序相关性。缓冲区容量为100万帧（与论文一致），保证样本多样性。
 
 #### 4.1.4 优先经验回放（扩展功能）
 在原论文基础上优化样本采样策略[4][5]：
@@ -139,7 +139,7 @@ dqn_nature工程尽可能遵循论文的核心设计，并补充优先经验回�
 2.引入重要性采样权重，平衡优先级偏差，提升训练稳定性。
 
 #### 4.1.5 目标网络分离
-为降低目标值波动，选择维护两个网络，即当前Q网络（$\theta$）和目标Q网络（$\theta^-$），目标网络参数每10000步更新一次（复制当前网络参数），期间保持固定。
+为降低目标值波动，选择维护两个网络，即当前Q网络（ $\theta$ ）和目标Q网络（ $\theta^-$ ），目标网络参数每10000步更新一次（复制当前网络参数），期间保持固定。
 
 损失函数为时序差分误差的MSE：
 \[
